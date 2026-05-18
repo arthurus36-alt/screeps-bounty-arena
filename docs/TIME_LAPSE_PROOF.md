@@ -1,81 +1,35 @@
-# Seeded Time-Lapse Proof Workflow
+# Seeded Time-Lapse Video Proof Workflow
 
-Use this workflow when a challenge or bounty claims an RCL milestone and reviewers need visual proof plus enough seed/config detail to reproduce the run.
+To claim high-value bounties (especially logic/RCL milestone bounties) in the Screeps Bounty Arena, we require a verifiable video proof. A time-lapse video allows maintainers to quickly visually verify your bot's behavior, while the included configuration ensures reproducibility.
 
-A good proof clip is short, specific, and tied to the exact code under review.
+## Workflow Requirements
 
-## When to use this
+1. **Capture a Time-Lapse Video:**
+   - Record your bot executing on a local or private server.
+   - Use speeding tools (e.g. video editor, Screeps client speed settings, or OBS time-lapse filters) to compress the run to **10–60 seconds**.
+   - Ensure the UI (specifically the RCL indicator and tick counter) is visible.
 
-Use a seeded time-lapse for RCL milestone claims, economy progression changes, or any PR where the result is easier to verify visually than from a unit test alone.
+2. **Host the Video:**
+   - Attach the \`.mp4\`/\`.webm\` directly to your GitHub PR description (drag and drop).
+   - *Alternatively*, upload it as an unlisted YouTube video and link it in the PR.
 
-Docs-only, unit-test-only, or small refactor PRs do not need video proof unless the issue asks for it.
-
-## Required evidence
-
-Every seeded time-lapse proof should include:
-
-- **Commit SHA tested**: the exact commit used for the run.
-- **Proof environment**: offline simulation, local/private Screeps server, replay, or staging.
-- **Simulation/private-server seed**: the base seed or server reset/config identifier.
-- **Room seed or room name**: enough detail to reproduce terrain/room setup when applicable.
-- **Spawn seed/config**: spawn body policy, starting spawn details, or random seed used by the simulator.
-- **Target milestone**: target RCL and tick limit from the issue.
-- **Result**: tick reached, final RCL, and whether the milestone passed.
-- **Video attachment/link**: a GitHub-attached clip/GIF or an unlisted YouTube link.
-
-External video links are supporting proof. Keep the code, commands, seeds, and summary visible in the GitHub PR.
-
-## Capture workflow
-
-1. Check out the exact commit to test.
-2. Run the simulator or private-server scenario with explicit seeds/config.
-3. Record the run from the start state through the target milestone.
-4. Speed the clip up so the final video is **10-60 seconds**.
-5. Make sure the clip shows:
-   - starting room/spawn state
-   - target RCL or milestone marker
-   - final result or failure state
-6. Attach the clip/GIF to GitHub, or link an unlisted YouTube video.
-7. Paste the evidence block below in the PR body or a PR comment.
-
-## Suggested commands
-
-```bash
-npm run check
-npm test
-npm run simulate:seeded:markdown
-node scripts/simulate.mjs --ticks 10000 --require-rcl 4 --require-rcl-by 10000 --json
-```
-
-If using a private server, include the server reset/config details and redact any tokens or private URLs before posting logs.
+3. **Include the Reproducibility Block:**
+   - You must include the exact parameters used to generate the run so maintainers can reproduce it.
 
 ## Example PR Evidence Block
 
-````markdown
-## Seeded time-lapse proof
+Copy and paste this template into your PR description, filling out all fields:
 
-Proof level: video/replay + offline-smoke
-Commit SHA tested: abc1234
-Target: reach RCL 4 by tick 10,000
-Environment: offline simulation
-Base seed: rcl4-proof-2026-05-14
-Room seed/name: W0N0-demo-room
-Spawn seed/config: balanced / spawn-seed-42
-Command:
+\`\`\`markdown
+### Time-Lapse Video Proof
 
-```bash
-npm run simulate:seeded:markdown
-node scripts/simulate.mjs --ticks 10000 --require-rcl 4 --require-rcl-by 10000 --json
-```
+[**Video Link / Attachment Here**]
 
-Result: reached RCL 4 at tick 8,742
-Clip: <GitHub attachment or unlisted YouTube URL>
-Notes: offline simulation is smoke proof only; no real Screeps server behavior is claimed.
-````
-
-## Reviewer checklist
-
-- [ ] Clip is 10-60 seconds and shows the start state plus milestone/result.
-- [ ] Commit SHA, seed/config, target RCL, tick reached, and command are included.
-- [ ] Offline simulation is labeled as smoke proof only.
-- [ ] Private-server logs or URLs do not leak tokens, credentials, or private userinfo.
+### Reproducibility Configuration
+- **Commit SHA Tested:** \`a1b2c3d4e5f6g7h8i9j0\`
+- **Simulation/Private-Server Seed:** \`screeps-bounty-arena:server-seed-2026\`
+- **Spawn Seed / Config:** \`aggressive\`
+- **Room Seed:** \`W1N1-seed-A\`
+- **Resulting RCL:** \`4\`
+- **Ticks Elapsed:** \`1500\`
+\`\`\`
