@@ -3,15 +3,20 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import http from "node:http";
+import https from "node:https";
 import { buildMaskedReportUrl, stripUrlUserInfo } from "./redact-url.mjs";
 
 const repoRoot = resolve(fileURLToPath(new URL("..", import.meta.url)));
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
-  main(process.env);
+  main(process.env).catch(e => {
+    console.error("Fatal:", e.message);
+    process.exit(1);
+  });
 }
 
-export function main(env) {
+export async function main(env) {
   const config = readDeployConfig(env);
   validateConfig(config);
 
@@ -19,15 +24,21 @@ export function main(env) {
   const outputPath = join(distDir, "main.js");
 
   mkdirSync(distDir, { recursive: true });
-  writeFileSync(outputPath, buildDeployBundle(config), "utf8");
+  const bundle = buildDeployBundle(config);
+  writeFileSync(outputPath, bundle, "utf8");
 
   console.log("Prepared Screeps private/test-server deploy bundle");
   console.log(`branch: ${config.branch}`);
   console.log(`server: ${stripUrlUserInfo(config.serverUrl)}`);
   console.log(`bundle: ${relative(repoRoot, outputPath)}`);
-  console.log(
-    "Next manual step: upload the bundle to your private Screeps server using the CLI/API you trust.",
-  );
+
+  if (config.dryRun) {
+    console.log("Dry run complete. Set SCREEPS_DRY_RUN=0 to upload.");
+  } else {
+    console.log("Uploading to local server...");
+    await uploadCode(config, bundle);
+    console.log("Upload complete.");
+  }
 }
 
 export function readDeployConfig(env) {
@@ -37,6 +48,7 @@ export function readDeployConfig(env) {
     branch: env.SCREEPS_BRANCH || "sandbox",
     dryRun: env.SCREEPS_DRY_RUN !== "0",
     hasToken: Boolean(env.SCREEPS_TOKEN),
+    token: env.SCREEPS_TOKEN
   };
 }
 
@@ -70,4 +82,45 @@ export function buildDeployBundle(config) {
     source,
     "",
   ].join("\n");
+}
+
+async function uploadCode(config, bundleContent) {
+  return new Promise((resolve, reject) => {
+    try {
+      const url = new URL(`${config.serverUrl}/api/user/code`);
+      const client = url.protocol === 'https:' ? https : http;
+      
+      const payload = JSON.stringify({
+         branch: config.branch,
+         modules: { main: bundleContent }
+      });
+      
+      const options = {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json; charset=utf-8",
+          "Content-Length": Buffer.byteLength(payload),
+          "X-Token": config.token || ""
+        }
+      };
+      
+      const req = client.request(url, options, (res) => {
+         let data = '';
+         res.on('data', chunk => data += chunk);
+         res.on('end', () => {
+             if (res.statusCode >= 200 && res.statusCode < 300) {
+                 resolve(data);
+             } else {
+                 reject(new Error(`HTTP ${res.statusCode}: ${data}`));
+             }
+         });
+      });
+      
+      req.on('error', (err) => reject(new Error(err.message)));
+      req.write(payload);
+      req.end();
+    } catch(e) {
+      reject(new Error("Invalid URL or request setup"));
+    }
+  });
 }
