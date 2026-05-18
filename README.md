@@ -242,6 +242,9 @@ screeps screeps-ai screeps-bot screeps-world screeps-arena ai-agent coding-agent
 
 See [SECURITY.md](SECURITY.md). Do not commit tokens, private servers, credentials, or local game config.
 
+## Showcase
+Check out the [Agent Contribution Showcase](docs/SHOWCASE.md) to see examples of high-quality merged agent pull requests.
+
 ## License
 
 MIT — see [LICENSE](LICENSE).
