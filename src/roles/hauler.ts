@@ -40,7 +40,7 @@ export function chooseHaulerPickup(creep: Creep): StructureContainer | Resource<
     .sort((a, b) => b.amount - a.amount)[0];
 }
 
-export function chooseEnergyDeliveryTarget(creep: Creep): StructureSpawn | StructureExtension | undefined {
+export function chooseEnergyDeliveryTarget(creep: Creep): StructureSpawn | StructureExtension | StructureTower | undefined {
   const targets = creep.room
     .find(FIND_MY_STRUCTURES)
     .filter(isEnergySink)
@@ -54,8 +54,8 @@ function isContainer(structure: Structure): structure is StructureContainer {
   return structure.structureType === STRUCTURE_CONTAINER;
 }
 
-function isEnergySink(structure: Structure): structure is StructureSpawn | StructureExtension {
-  return structure.structureType === STRUCTURE_SPAWN || structure.structureType === STRUCTURE_EXTENSION;
+function isEnergySink(structure: Structure): structure is StructureSpawn | StructureExtension | StructureTower {
+  return structure.structureType === STRUCTURE_SPAWN || structure.structureType === STRUCTURE_EXTENSION || structure.structureType === STRUCTURE_TOWER;
 }
 
 function isDroppedResource(target: StructureContainer | Resource<ResourceConstant>): target is Resource<ResourceConstant> {
