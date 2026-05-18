@@ -111,6 +111,7 @@ export function runOfflineSimulation({
     creeps: initialRoom.creeps ?? 1,
     constructionProgress: initialRoom.constructionProgress ?? 0,
     failures: [],
+    events: [],
   };
   const metrics = {
     actions: 0,
@@ -141,6 +142,7 @@ export function runOfflineSimulation({
     ) {
       room.energy -= spawnCost;
       room.creeps += 1;
+      room.events.push({ tick, type: "spawn", cost: spawnCost, totalCreeps: room.creeps });
       recordMetric(metrics, "spawn", 1, 1.5);
     }
 
@@ -160,6 +162,7 @@ export function runOfflineSimulation({
 
     if (room.constructionProgress >= room.energyCapacity) {
       room.energyCapacity += 50;
+      room.events.push({ tick, type: "capacity_increase", amount: 50, totalCapacity: room.energyCapacity });
       room.constructionProgress = 0;
     }
 
@@ -168,6 +171,7 @@ export function runOfflineSimulation({
       room.controllerProgress -= nextRclProgress;
       room.rcl += 1;
       room.energyCapacity += 100;
+      room.events.push({ tick, type: "rcl_milestone", rcl: room.rcl, energyCapacity: room.energyCapacity });
       milestones.push({
         tick,
         rcl: room.rcl,
@@ -183,6 +187,7 @@ export function runOfflineSimulation({
         energy: room.energy,
         creeps: room.creeps,
       });
+      room.events.push({ tick, type: "failure", reason: "invalid colony state" });
       break;
     }
   }
@@ -222,6 +227,7 @@ export function runOfflineSimulation({
     milestones,
     failures: room.failures,
     metrics: finalizeMetrics(metrics),
+    breadcrumbs: room.events.slice(-10),
   };
 }
 
@@ -400,6 +406,14 @@ export function formatMarkdownReport(result) {
     lines.push("- No RCL milestones reached.");
   }
 
+  lines.push(``, `### Breadcrumbs`);
+  if (result.breadcrumbs && result.breadcrumbs.length > 0) {
+    for (const bc of result.breadcrumbs) {
+      lines.push(`- Tick ${bc.tick} [${bc.type}]: ` + JSON.stringify(bc));
+    }
+  } else {
+    lines.push(`- None.`);
+  }
   lines.push(``, `### Failures`);
   if (result.failures.length) {
     for (const failure of result.failures) {
